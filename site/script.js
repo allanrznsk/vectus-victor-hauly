@@ -52,9 +52,8 @@
   // ===== REVEAL ON SCROLL =====
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  const revealSelector = '[data-reveal], [data-reveal-clip]';
   if (!prefersReducedMotion) {
-    const revealElements = document.querySelectorAll('[data-reveal]');
-
     const revealObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
@@ -66,13 +65,13 @@
         }
       });
     }, {
-      threshold: 0.15,
-      rootMargin: '0px 0px -40px 0px'
+      threshold: 0.12,
+      rootMargin: '0px 0px -60px 0px'
     });
 
-    revealElements.forEach(el => revealObserver.observe(el));
+    document.querySelectorAll(revealSelector).forEach(el => revealObserver.observe(el));
   } else {
-    document.querySelectorAll('[data-reveal]').forEach(el => {
+    document.querySelectorAll(revealSelector).forEach(el => {
       el.classList.add('revealed');
     });
   }
@@ -164,6 +163,47 @@
     });
     hero.addEventListener('pointerleave', () => {
       if (heroFigure) heroFigure.style.transform = '';
+    });
+  }
+
+  // ===== CUSTOM CURSOR =====
+  if (finePointer && !prefersReducedMotion) {
+    const dot = document.querySelector('.cursor-dot');
+    const ring = document.querySelector('.cursor-ring');
+    if (dot && ring) {
+      let mx = window.innerWidth / 2, my = window.innerHeight / 2;
+      let rx = mx, ry = my;
+
+      window.addEventListener('pointermove', (e) => {
+        mx = e.clientX; my = e.clientY;
+        dot.style.transform = `translate(${mx}px, ${my}px) translate(-50%, -50%)`;
+      });
+
+      const loop = () => {
+        rx += (mx - rx) * 0.18;
+        ry += (my - ry) * 0.18;
+        ring.style.transform = `translate(${rx}px, ${ry}px) translate(-50%, -50%)`;
+        requestAnimationFrame(loop);
+      };
+      loop();
+
+      document.querySelectorAll('a, button, .servico-card, .credential-card, .faq-question').forEach(el => {
+        el.addEventListener('pointerenter', () => ring.classList.add('is-hover'));
+        el.addEventListener('pointerleave', () => ring.classList.remove('is-hover'));
+      });
+    }
+  }
+
+  // ===== MAGNETIC BUTTONS =====
+  if (finePointer && !prefersReducedMotion) {
+    document.querySelectorAll('.btn-primary, .btn-cta, .nav-cta').forEach(btn => {
+      btn.addEventListener('pointermove', (e) => {
+        const r = btn.getBoundingClientRect();
+        const x = e.clientX - r.left - r.width / 2;
+        const y = e.clientY - r.top - r.height / 2;
+        btn.style.transform = `translate(${x * 0.25}px, ${y * 0.35}px)`;
+      });
+      btn.addEventListener('pointerleave', () => { btn.style.transform = ''; });
     });
   }
 
